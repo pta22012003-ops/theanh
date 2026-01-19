@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>🎉 Sinh Nhật Thế Anh – 23 Tuổi 🎂</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+    
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: radial-gradient(circle at top, #ff9a9e, #fad0c4);
+    overflow-x: hidden;
+}
+
+/* PHÁO HOA */
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 1;
+    position: relative;
+}
+
+.card {
+    background: rgba(255,255,255,0.95);
+    border-radius: 25px;
+    padding: 30px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    animation: fadeIn 1.2s ease;
+}
+
+h1 {
+    text-align: center;
+    color: #ff4b5c;
+    font-size: 30px;
+}
+
+h2 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.info {
+    text-align: center;
+    color: #555;
+    margin-bottom: 15px;
+    line-height: 1.6;
+}
+
+/* CHỮ CHẠY */
+.marquee {
+    background: linear-gradient(135deg,#ff4b5c,#ff8fa3);
+    color: white;
+    border-radius: 15px;
+    padding: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.marquee span {
+    display: inline-block;
+    white-space: nowrap;
+    animation: runText 14s linear infinite;
+    font-weight: bold;
+}
+
+@keyframes runText {
+    0% { transform: translateX(100%); }
+    100% { transform: translateX(-100%); }
+}
+
+input, textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #ddd;
+    margin-bottom: 10px;
+    font-size: 15px;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    border-radius: 30px;
+    border: none;
+    background: linear-gradient(135deg,#ff4b5c,#ff758c);
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+.messages {
+    margin-top: 20px;
+}
+
+.message {
+    background: #fff3f4;
+    padding: 10px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    animation: slideUp 0.4s ease;
+}
+
+.message strong {
+    color: #ff4b5c;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+</style>
+</head>
+
+<body>
+<!-- NHẠC SINH NHẬT -->
+<audio id="bgMusic" loop>
+    <source src="https://www.youtube.com/watch?v=2LR3m2e6hnQ&list=RD2LR3m2e6hnQ&start_radio=1" type="audio/mpeg">
+</audio>
+
+<button id="musicBtn" onclick="playMusic()"
+style="
+position: fixed;
+bottom: 20px;
+right: 20px;
+z-index: 9999;
+padding: 12px 18px;
+border-radius: 30px;
+border: none;
+background: linear-gradient(135deg,#ff4b5c,#ff758c);
+color: white;
+font-size: 14px;
+cursor: pointer;
+box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+">
+🔊 Bật nhạc
+</button>
+
+<canvas id="fireworks"></canvas>
+
+<!-- NHẠC -->
+<audio autoplay loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3">
+</audio>
+
+<div class="container">
+<div class="card">
+
+<h1>🎂 Thiệp Mời Sinh Nhật 🎉</h1>
+<h2>Thế Anh – 23 Tuổi</h2>
+
+<div class="info">
+Trân trọng kính mời bạn đến chung vui 🎈<br>
+và gửi những lời chúc tốt đẹp nhất 💖
+</div>
+
+<div class="marquee">
+<span>🎉 Chúc Thế Anh tuổi 23 thật nhiều niềm vui – sức khỏe – thành công – hạnh phúc 🎂✨</span>
+</div>
+
+<input id="name" placeholder="Tên của bạn">
+<textarea id="wish" rows="3" placeholder="Nhập lời chúc dành cho Thế Anh..."></textarea>
+<button onclick="sendWish()">Gửi lời chúc 🎁</button>
+
+<div class="messages" id="messages">
+<h3>💌 Lời chúc đã gửi</h3>
+</div>
+
+</div>
+</div>
+
+<script>
+// ===== LƯU LỜI CHÚC =====
+function loadWishes() {
+    const data = JSON.parse(localStorage.getItem("wishes")) || [];
+    data.forEach(w => addWish(w.name, w.wish));
+}
+
+function sendWish() {
+    const name = document.getElementById("name").value.trim();
+    const wish = document.getElementById("wish").value.trim();
+    if (!name || !wish) return alert("Nhập đầy đủ nhé 💖");
+
+    addWish(name, wish);
+
+    const data = JSON.parse(localStorage.getItem("wishes")) || [];
+    data.push({name, wish});
+    localStorage.setItem("wishes", JSON.stringify(data));
+
+    document.getElementById("name").value = "";
+    document.getElementById("wish").value = "";
+}
+
+function addWish(name, wish) {
+    const div = document.createElement("div");
+    div.className = "message";
+    div.innerHTML = `<strong>${name}:</strong> ${wish}`;
+    document.getElementById("messages").appendChild(div);
+}
+
+loadWishes();
+
+// ===== PHÁO HOA =====
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+let particles = [];
+
+function random(min, max) {
+    return Math.random() * (max - min) + min;
+}
+
+function createFirework() {
+    const x = random(0, canvas.width);
+    const y = random(0, canvas.height / 2);
+    for (let i = 0; i < 50; i++) {
+        particles.push({
+            x, y,
+            dx: random(-3, 3),
+            dy: random(-3, 3),
+            life: 60,
+            color: `hsl(${Math.random()*360},100%,60%)`
+        });
+    }
+}
+
+function animate() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach((p,i)=>{
+        p.x += p.dx;
+        p.y += p.dy;
+        p.life--;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, 3, 3);
+        if (p.life <= 0) particles.splice(i,1);
+    });
+    requestAnimationFrame(animate);
+}
+
+setInterval(createFirework, 800);
+animate();
+
+window.onresize = () => {
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+};
+</script>
+<script>
+function playMusic() {
+    const music = document.getElementById("bgMusic");
+    music.play();
+    document.getElementById("musicBtn").innerText = "🎵 Nhạc đang phát";
+}
+</script>
+
+</script>
+
+</body>
+</html>
